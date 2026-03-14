@@ -1,0 +1,34 @@
+const nodemailer = require("nodemailer");
+
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: (process.env.EMAIL || "").trim(),
+    pass: (process.env.APP_PASSWORD || "").trim(),
+  },
+});
+
+// Diagnostic check (Safe - doesn't print the actual password)
+const email = (process.env.EMAIL || "").trim();
+const pass = (process.env.APP_PASSWORD || "").trim();
+
+if (!email || !pass) {
+  console.error("❌ EMAIL or APP_PASSWORD mission in .env file!");
+} else {
+  console.log(`📡 Email Service Initialized for: ${email}`);
+  if (pass.length !== 16 && !pass.includes(' ')) {
+    console.warn("⚠️  WARNING: Your APP_PASSWORD looks like a regular password. Gmail requires a 16-character 'App Password' from your Google Account settings.");
+  }
+}
+
+
+async function sendEmail(to, subject, message) {
+  await transporter.sendMail({
+    from: process.env.EMAIL,
+    to,
+    subject,
+    text: message,
+  });
+}
+
+module.exports = sendEmail;
