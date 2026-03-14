@@ -87,7 +87,12 @@ async function resendJobEmail(jobId) {
       console.log(`Using fallback for resend: ${recipientEmail}`);
     }
 
+    console.log("comes for the message");
     const message = await generateMessage(job.company, job.title);
+
+    console.log(`message is ${message}`)
+
+    console.log("comes for the outreach");
 
     // Find existing outreach or create new
     let outreach = await Outreach.findOne({ where: { job_id: jobId } });

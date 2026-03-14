@@ -1,6 +1,6 @@
 const axios = require("axios");
 
-async function  generateMessage(company, role) {
+async function generateMessage(company, role) {
   // Hardcoded template as per MVP requirements in README
   return `Hi,
 
