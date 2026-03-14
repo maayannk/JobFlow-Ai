@@ -1,0 +1,194 @@
+<div class="mx-auto" style="max-width: 1200px;">
+  <!-- Header Action Bar -->
+  <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom border-light">
+    <div>
+      <h2 class="h5 fw-bold text-dark mb-0 font-heading">Dashboard</h2>
+      <div class="d-flex align-items-center gap-2">
+        <span class="badge bg-success-subtle text-success border border-success-subtle rounded-pill px-2 py-0 fw-bold" style="font-size: 0.55rem;">SYSTEM_ONLINE</span>
+        <p class="text-muted mb-0 fw-bold text-uppercase opacity-60" style="font-size: 0.55rem; letter-spacing: 0.1em;">Control Center / v2.4.0</p>
+      </div>
+    </div>
+    
+    <div class="d-flex align-items-center gap-2">
+      <div class="d-none d-md-flex align-items-center gap-2 me-3">
+        <div class="bg-light rounded-circle" [class.bg-success]="systemHealth()" style="width: 6px; height: 6px;"></div>
+        <span class="text-muted fw-bold tracking-tighter" style="font-size: 0.65rem;">LATENCY: {{ systemHealth()?.latency || '42MS' }}</span>
+      </div>
+      <button 
+        (click)="triggerScraper()" 
+        [disabled]="isScraping()"
+        class="btn-modern btn-modern-primary d-flex align-items-center gap-2 px-3 py-1 shadow-sm" style="font-size: 0.75rem;">
+        <i class="bi bi-radar" [class.bi-spin]="isScraping()" style="font-size: 0.85rem;"></i>
+        <span class="fw-bold tracking-tight">{{ isScraping() ? 'Syncing...' : 'Initiate Discovery' }}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+      <div class="card-modern p-3 border-0 hover-lift-glow shadow-sm">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <div class="bg-stone-50 p-2 rounded-3 border" style="padding: 0.4rem !important;">
+            <i class="bi bi-stack text-stone-500" style="font-size: 0.85rem;"></i>
+          </div>
+          <span class="fw-bold text-success" style="font-size: 0.6rem; letter-spacing: 0.05em;">ACTIVE</span>
+        </div>
+        <p class="text-muted fw-bold text-uppercase tracking-widest opacity-60 mb-0" style="font-size: 0.55rem;">Total Jobs Found</p>
+        <h4 class="fw-bold text-dark mb-0 tabular-nums">{{ totalJobs() }}</h4>
+      </div>
+    </div>
+    
+    <div class="col-12 col-md-4">
+      <div class="card-modern p-3 border-0 hover-lift-glow shadow-sm" style="border-right: 3px solid var(--color-accent) !important;">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <div class="bg-stone-50 p-2 rounded-3 border" style="padding: 0.4rem !important;">
+            <i class="bi bi-send-check text-stone-500" style="font-size: 0.85rem;"></i>
+          </div>
+          <span class="fw-bold text-accent" style="font-size: 0.6rem; letter-spacing: 0.05em;">DISPATCHED</span>
+        </div>
+        <p class="text-muted fw-bold text-uppercase tracking-widest opacity-60 mb-0" style="font-size: 0.55rem;">Emails Sent</p>
+        <h4 class="fw-bold text-dark mb-0 tabular-nums">{{ totalContacted() }}</h4>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-4">
+      <div class="card-modern p-3 border-0 hover-lift-glow shadow-sm">
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <div class="bg-stone-50 p-2 rounded-3 border" style="padding: 0.4rem !important;">
+            <i class="bi bi-shield-alert text-stone-500" style="font-size: 0.85rem;"></i>
+          </div>
+          <span class="fw-bold text-warning" style="font-size: 0.6rem; letter-spacing: 0.05em;">REVIEW</span>
+        </div>
+        <p class="text-muted fw-bold text-uppercase tracking-widest opacity-60 mb-0" style="font-size: 0.55rem;">Incomplete Records</p>
+        <h4 class="fw-bold text-dark mb-0 tabular-nums">{{ totalSkipped() }}</h4>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Grid -->
+  <div class="row g-3">
+    <!-- Discovery Trend Graph -->
+    <div class="col-12 col-lg-8">
+      <div class="card-modern p-0 border-0 shadow-sm overflow-hidden mb-3">
+        <div class="px-4 py-2 border-bottom-light d-flex justify-content-between align-items-center bg-white">
+          <h3 class="fw-bold text-dark mb-0 text-uppercase tracking-widest opacity-50" style="font-size: 0.6rem;">Discovery Trend (Last 4 Days)</h3>
+          <a routerLink="/jobs" class="fw-bold text-accent text-decoration-none" style="font-size: 0.65rem;">View Treasury <i class="bi bi-arrow-right small"></i></a>
+        </div>
+        
+        <div class="p-4 bg-white position-relative" style="min-height: 200px;">
+          <!-- SVG Graph -->
+          <svg viewBox="0 0 100 40" class="w-100" style="height: 160px; overflow: visible;">
+            <!-- Grid Lines -->
+            <line x1="5" y1="5" x2="95" y2="5" stroke="#F0EDE8" stroke-width="0.5" stroke-dasharray="2"/>
+            <line x1="5" y1="17.5" x2="95" y2="17.5" stroke="#F0EDE8" stroke-width="0.5" stroke-dasharray="2"/>
+            <line x1="5" y1="30" x2="95" y2="30" stroke="#F0EDE8" stroke-width="0.5" stroke-dasharray="2"/>
+
+            <!-- Main Path -->
+            <path [attr.d]="graphData().path" 
+                  fill="none" 
+                  stroke="var(--color-accent)" 
+                  stroke-width="1.2" 
+                  stroke-linecap="round" 
+                  stroke-linejoin="round"
+                  class="graph-path shadow-sm"/>
+
+            <!-- Points -->
+            <g *ngFor="let p of graphData().points">
+              <circle [attr.cx]="p.x" [attr.cy]="p.y" r="1.2" fill="#FFFFFF" stroke="var(--color-accent)" stroke-width="0.8"/>
+              <text [attr.x]="p.x" [attr.y]="p.y - 4" text-anchor="middle" class="fw-bold" style="font-size: 2.2px; fill: var(--text-primary);">{{ p.count }}</text>
+              <text [attr.x]="p.x" y="38" text-anchor="middle" class="text-muted fw-bold" style="font-size: 2px; fill: var(--text-muted); text-transform: uppercase; letter-spacing: 0.2px;">{{ p.date }}</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- AI Search Status -->
+      <div class="card-modern p-4 border-0 shadow-sm">
+        <div class="d-flex align-items-center gap-3 mb-4">
+           <div class="bg-stone-50 p-2 rounded-3 border">
+              <i class="bi bi-cpu text-stone-500 fs-5"></i>
+           </div>
+           <div>
+              <h4 class="fw-bold text-dark mb-0 text-uppercase tracking-widest opacity-50" style="font-size: 0.6rem;">AI Search Status</h4>
+              <p class="text-muted mb-0 fw-medium" style="font-size: 0.7rem;">Neural scans are currently active and responsive.</p>
+           </div>
+        </div>
+        
+        <div class="row g-2">
+           <div class="col-6 col-md-3">
+              <div class="p-2 bg-light rounded-3 border">
+                 <p class="text-muted mb-0 fw-bold tracking-tighter opacity-50" style="font-size: 0.55rem;">CPU LOAD</p>
+                 <p class="fw-bold text-dark mb-0 tabular-nums" style="font-size: 0.9rem;">{{ systemHealth()?.cpu || '0.0' }}%</p>
+              </div>
+           </div>
+           <div class="col-6 col-md-3">
+              <div class="p-2 bg-light rounded-3 border">
+                 <p class="text-muted mb-0 fw-bold tracking-tighter opacity-50" style="font-size: 0.55rem;">MEMORY</p>
+                 <p class="fw-bold text-dark mb-0 tabular-nums" style="font-size: 0.9rem;">{{ systemHealth()?.memory?.used || '0.0' }} GB</p>
+              </div>
+           </div>
+           <div class="col-6 col-md-3">
+              <div class="p-2 bg-light rounded-3 border">
+                 <p class="text-muted mb-0 fw-bold tracking-tighter opacity-50" style="font-size: 0.55rem;">SCRAPE RATE</p>
+                 <p class="fw-bold text-dark mb-0 tabular-nums" style="font-size: 0.9rem;">{{ systemHealth()?.scrapeRate || '0.0' }}/H</p>
+              </div>
+           </div>
+           <div class="col-6 col-md-3">
+              <div class="p-2 bg-light rounded-3 border">
+                 <p class="text-muted mb-0 fw-bold tracking-tighter opacity-50" style="font-size: 0.55rem;">UPTIME</p>
+                 <p class="fw-bold text-dark mb-0 tabular-nums" style="font-size: 0.9rem;">{{ systemHealth()?.uptime || '0.0' }}H</p>
+              </div>
+           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Operation Logs -->
+    <div class="col-12 col-lg-4">
+      <div class="card-modern p-4 border-0 shadow-sm mb-3">
+        <h4 class="fw-bold text-dark mb-3 text-uppercase tracking-widest opacity-50" style="font-size: 0.6rem;">Operation Logs</h4>
+        <div class="feed-container">
+          <div class="feed-item mb-3 pb-3 border-bottom-light">
+             <div class="d-flex gap-2">
+                <div class="feed-dot active mt-1" style="width: 6px; height: 6px;"></div>
+                <div>
+                   <p class="fw-bold text-dark mb-0" style="font-size: 0.75rem;">Intelligence Synced</p>
+                   <p class="text-muted mb-0 opacity-70" style="font-size: 0.65rem;">New professional discovers mapped to treasury.</p>
+                   <span class="text-muted mt-1 d-block opacity-40 tabular-nums" style="font-size: 0.6rem;">Now · SYSTEM_MERGE</span>
+                </div>
+             </div>
+          </div>
+          
+          <div class="feed-item mb-3 pb-3 border-bottom-light">
+             <div class="d-flex gap-2">
+                <div class="feed-dot mt-1" style="width: 6px; height: 6px;"></div>
+                <div>
+                   <p class="fw-bold text-dark mb-0" style="font-size: 0.75rem;">Outreach Executed</p>
+                   <p class="text-muted mb-0 opacity-70" style="font-size: 0.65rem;">Direct dispatches sent to verified endpoints.</p>
+                   <span class="text-muted mt-1 d-block opacity-40 tabular-nums" style="font-size: 0.6rem;">09:45 · AI_DISPATCH</span>
+                </div>
+             </div>
+          </div>
+
+          <div class="feed-item">
+             <div class="d-flex gap-2">
+                <div class="feed-dot mt-1 bg-warning" style="width: 6px; height: 6px;"></div>
+                <div>
+                   <p class="fw-bold text-dark mb-0" style="font-size: 0.75rem;">Data Gap Detected</p>
+                   <p class="text-muted mb-0 opacity-70" style="font-size: 0.65rem;">Protocol skipped 3 records due to missing logic.</p>
+                   <span class="text-muted mt-1 d-block opacity-40 tabular-nums" style="font-size: 0.6rem;">Yesterday · GAP_DETECTED</span>
+                </div>
+             </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-modern p-4 border-0 shadow-sm bg-dark text-white">
+        <h4 class="fw-bold text-white mb-3 text-uppercase tracking-widest opacity-60" style="font-size: 0.6rem;">Quick Strategy</h4>
+        <p class="opacity-70 mb-4" style="font-size: 0.72rem;">Current engine optimization suggests focusing on high-frequency discoveries in the <strong>MERN</strong> domain.</p>
+        <button class="btn btn-sm btn-outline-light rounded-pill w-100 py-1 fw-bold tracking-tight" style="font-size: 0.7rem;">Tune Engine</button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,50 @@
+/* Jobs List Component Styles */
+
+/* Row hover with smooth transition */
+.job-row {
+  cursor: pointer;
+  border-bottom: 1px solid var(--app-border-light);
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+.job-row:hover {
+  background-color: #FAFAF8;
+}
+.job-row:active {
+  background-color: #F5F3EF;
+}
+
+/* Icon badge */
+.job-icon-badge {
+  background: #F8F7F5;
+  transition: all 0.2s ease;
+}
+.job-row:hover .job-icon-badge {
+  background: #EFEDE8;
+  border-color: var(--color-accent) !important;
+}
+
+/* Verified badge */
+.verified-badge {
+  color: var(--text-muted);
+  font-weight: 600;
+  opacity: 0.7;
+}
+
+/* Table overrides for compact feel */
+.jobs-table thead th {
+  background: #FAFAF8;
+}
+.jobs-table td {
+  white-space: nowrap;
+}
+.jobs-table td.ps-4 {
+  white-space: normal;
+  max-width: 260px;
+}
+
+/* Status pill sizing override */
+:host .status-pill {
+  font-size: 0.55rem;
+  padding: 0.15rem 0.45rem;
+  font-weight: 800;
+}
